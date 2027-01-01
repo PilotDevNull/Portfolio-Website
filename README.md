@@ -48,6 +48,6 @@ Profile text, skills, experience and education live in `lib/site.ts`. The downlo
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the site and publishes `out/` to GitHub Pages on every push to `main`. In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. The custom domain comes from `public/CNAME`.
+`.github/workflows/deploy.yml` builds the site and publishes `out/` to GitHub Pages on every push to `main`. In the repository's **Settings → Pages**, set **Source** to **GitHub Actions** and keep **Custom domain** set to `jawadkachbal.com`. Actions deploys ignore the `CNAME` file, so the domain lives in that setting; `public/CNAME` is kept only as a record of it.
 
 Motion respects `prefers-reduced-motion`: animations rest and all content stays visible.
