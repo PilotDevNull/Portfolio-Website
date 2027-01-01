@@ -1,0 +1,40 @@
+---
+title: "Portfolio Website"
+subtitle: "This Site"
+meta: "Personal Project · Solo"
+summary: "This site: a Next.js static export with GSAP, Lenis and a WebGL hero, one MDX file per project."
+accent: "#4D9FFF"
+order: 7
+featured: false
+tech:
+  - "Next.js (static export)"
+  - "React & TypeScript"
+  - "GSAP & ScrollTrigger"
+  - "Lenis smooth scroll"
+  - "WebGL (GLSL shader)"
+  - "MDX content"
+  - "GitHub Pages & Actions"
+links:
+  - label: "View on GitHub"
+    href: "https://github.com/PilotDevNull/Portfolio-Website"
+---
+The site you're looking at. Version 2 replaces my first Jekyll portfolio with a Next.js static export: still plain HTML, CSS and JavaScript on GitHub Pages, but built from React components and written content instead of hand-kept templates.
+
+## Content as files
+
+Every project is one MDX file in `content/projects/`: a block of facts at the top (title, accent colour, order, a `featured` flag, the tech list and links) and the write-up underneath. The home page, the project pages and the web CV are all generated from those files at build time, so adding a project means adding one file.
+
+## Motion
+
+- **Smooth scrolling** with Lenis, driven by GSAP's ticker so scroll-linked animations stay in step.
+- **Pop-ins** with GSAP ScrollTrigger: headings and blocks rise in once as they enter the screen, project cards arrive in a staggered cascade, and the Confident Agent results count up.
+- **Hover detail:** cards lift and follow the pointer with an accent glow, images zoom inside their frames, buttons step and press.
+- Everything rests and stays visible for visitors who ask their system for reduced motion.
+
+## The hero shader
+
+The hero background is a small GLSL fragment shader: domain-warped noise in navy and electric blue, with an amber seam that drifts towards the pointer. It renders at reduced resolution, pauses when it leaves the screen or the tab is hidden, and only runs on desktop. Phones and reduced-motion visitors get a CSS gradient in the same colours.
+
+## Lighter than before
+
+Project art moved from 1–2 MB JPEGs to compressed WebP with a small version for cards, the background video is gone, and images below the first screen load lazily. The whole image set went from about 12 MB to about 1 MB.
