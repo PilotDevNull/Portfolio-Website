@@ -1,13 +1,15 @@
 import Link from 'next/link';
 import type { Project } from '@/lib/projects';
 import { ArrowIcon, GitHubIcon } from './Icons';
+import Reveal from './Reveal';
 
 /** One featured project on the home page: big artwork on one side, the story and three numbers on the other. */
 export default function FeatureRow({ project, index, flip }: { project: Project; index: number; flip?: boolean }) {
   const repo = project.links.find((l) => l.href.includes('github.com'));
   return (
     <article className={`feat${flip ? ' feat--flip' : ''}`} style={{ ['--accent-p' as string]: project.accent }}>
-      <Link href={`/projects/${project.slug}/`} className="feat__media" data-reveal aria-label={`${project.title} case study`}>
+      <Link href={`/projects/${project.slug}/`} className="feat__media" aria-label={`${project.title} case study`}>
+        <Reveal kind={project.reveal}>
         <img
           src={`/images/projects/${project.slug}.webp`}
           srcSet={`/images/projects/${project.slug}-sm.webp 800w, /images/projects/${project.slug}.webp 1600w`}
@@ -18,6 +20,7 @@ export default function FeatureRow({ project, index, flip }: { project: Project;
           loading="lazy"
           decoding="async"
         />
+        </Reveal>
       </Link>
       <div className="feat__body">
         <p className="eyebrow" data-reveal>

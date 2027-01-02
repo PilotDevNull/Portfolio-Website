@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import type { RevealKind } from '@/components/Reveal';
 
 export type ProjectLink = { label: string; href: string };
 export type ProjectStat = { value: string; label: string; note?: string };
@@ -14,6 +15,7 @@ export type Project = {
   order: number;
   featured: boolean;
   private?: boolean;
+  reveal?: RevealKind;
   role?: string;
   stats?: ProjectStat[];
   tech: string[];

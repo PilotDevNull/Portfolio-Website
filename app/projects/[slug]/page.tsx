@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { compileMDX } from 'next-mdx-remote/rsc';
 import Contact from '@/components/Contact';
 import AgentPipeline from '@/components/AgentPipeline';
+import Reveal from '@/components/Reveal';
 import { ArrowIcon, GitHubIcon } from '@/components/Icons';
 import { getProject, getProjects } from '@/lib/projects';
 
@@ -59,8 +60,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
           </div>
           <div className="wrap">
-            <div className="project__cover" data-reveal>
-              <img src={`/images/projects/${project.slug}.webp`} alt={`${project.title} cover art`} width={1600} height={1000} />
+            <div className="project__cover">
+              <Reveal kind={project.reveal} immediate>
+                <img src={`/images/projects/${project.slug}.webp`} alt={`${project.title} cover art`} width={1600} height={1000} />
+              </Reveal>
             </div>
           </div>
         </header>

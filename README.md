@@ -23,6 +23,7 @@ summary: "The sentence shown on the card."
 accent: "#4D9FFF"
 order: 8            # position on the home page
 featured: false     # true marks a headline project
+reveal: "print"     # scroll-in animation: print, record, verify, shatter, sentiment, threads, mood, curtain, shader
 tech: ["Python", "PyTorch"]
 links:
   - label: "View on GitHub"
