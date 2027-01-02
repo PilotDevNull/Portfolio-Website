@@ -82,12 +82,13 @@ export default function Motion() {
       });
       // Count-ups
       gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
-        const to = parseFloat(el.dataset.count!);
-        const decimals = (el.dataset.count!.split('.')[1] || '').length;
+        const raw = el.dataset.count!.replace(/,/g, '');
+        const to = parseFloat(raw);
+        const decimals = (raw.split('.')[1] || '').length;
         const obj = { v: parseFloat(el.dataset.from || '0') };
         gsap.to(obj, {
           v: to, duration: 1.8, ease: 'power3.out',
-          onUpdate: () => { el.textContent = obj.v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }); },
+          onUpdate: () => { el.textContent = obj.v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: el.dataset.count!.includes(',') || to >= 10000 }); },
           scrollTrigger: { trigger: el, start: 'top 90%', once: true },
         });
       });

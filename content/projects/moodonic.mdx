@@ -1,0 +1,65 @@
+---
+title: "Moodonic"
+subtitle: "A native Windows music player you navigate by mood"
+meta: "Personal project · Solo"
+role: "Designed and built it myself, from the audio analysis to the interface."
+summary: "A native C++20 and Qt 6 music player that analyses every track on-device and lays your library out on a Mood Square."
+accent: "#6A7CFF"
+order: 2
+featured: true
+private: true
+stats:
+  - value: "16k"
+    label: "lines of C++20"
+    note: "Qt 6, no web view"
+  - value: "5"
+    label: "audio features per track"
+    note: "computed on-device with a native DSP pipeline"
+  - value: "48"
+    label: "band spectrum"
+    note: "drives the live visualiser"
+tech:
+  - "C++20"
+  - "Qt 6 (Widgets, Multimedia)"
+  - "Native DSP: FFT, chroma, key profiles"
+  - "SQLite (WAL)"
+  - "TagLib"
+  - "Windows APIs: Mica, media controls, taskbar"
+  - "CMake & vcpkg"
+  - "vgmstream, LRCLIB, yt-dlp"
+links: []
+---
+Moodonic is the native successor to my [Music Square](/projects/music-square/) prototype. Music Square proved the idea in Python and the browser; Moodonic rebuilds it as a fast Windows desktop app in C++20 and Qt 6, with a full library, playlists, lyrics and a live visualiser around it.
+
+## The Mood Square
+
+Every track is placed on a plane: **calm to exciting** across, **sad to joyful** up. Tracks that sit close together sound alike in mood, so you can browse a library by feel instead of by title or artist.
+
+- Click anywhere for a mix of the nearest-sounding tracks, or drag to sweep a path from one mood to another.
+- **Mood Shuffle** plays within one quadrant; **Mood Swing** hops to a different quadrant on every track.
+- Each track shows as its own cover art in a circle. The covers are drawn into one flattened layer, so thousands of tracks stay smooth to pan and zoom.
+
+## Native audio analysis
+
+Music Square used librosa. Moodonic replaces it with its own Qt-free C++ pipeline, which is unit-tested on its own:
+
+- Audio is decoded to mono, resampled to 22,050 Hz and run through a 2,048-sample FFT.
+- It measures **tempo** (from an onset envelope, with parabolic peak refinement), **loudness**, **onset rate**, **brightness** (spectral centroid) and a **major or minor tonality** score, by correlating a chroma vector against Krumhansl key profiles.
+- The five features are normalised across your own library, so "loud" or "bright" is always relative to what you own, then combined into the two mood axes.
+- Analysis runs on low-priority background threads, so the interface never waits for it.
+
+## The player around it
+
+- **Library:** recursive folder scan on a worker thread, tags and artwork through TagLib, everything stored in SQLite in WAL mode. Songs, albums, artists, folders, favourites and playlists, with search, sort and play counts.
+- **Lyrics:** sidecar files, embedded tags or LRCLIB, with word-by-word synced scrolling.
+- **Game audio** through vgmstream, exposed as a seekable stream with configurable loops.
+- **Visualiser:** a 48-band spectrum with automatic gain drives four styles behind the Mood Square, with a record player as the centrepiece: the cover becomes a spinning vinyl, and the record slides out and the arm drops when the track changes.
+- **Windows integration:** dark title bar, Mica backdrop, system media controls and taskbar progress.
+
+## Engineering notes
+
+- The core library has no widget dependency, and one `Track` type serves local files, game audio and streamed songs, so the queue, playlists, lyrics and the Mood Square have no special cases per source.
+- Nothing is sized in pixels: layout comes from font metrics and the display's scale, so it looks right from 1080p to 1440p at any scaling.
+- Startup and stalls are instrumented: the app logs its boot timings and flags any moment the interface thread is blocked for more than 120 ms.
+
+Parts of the library, lyrics and playlist code were ported from AyraMusic, an open-source player under the Apache 2.0 licence, and that credit stays in the project. The code is in a private repository; I'm happy to demo it.
