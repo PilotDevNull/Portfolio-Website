@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import type { PointerEvent } from 'react';
+import Reveal, { type RevealKind } from './Reveal';
 
-type Props = { slug: string; title: string; summary: string; meta: string; tech: string[]; accent: string; index: number };
+type Props = { slug: string; title: string; summary: string; meta: string; tech: string[]; accent: string; index: number; reveal?: RevealKind };
 
-export default function ProjectCard({ slug, title, summary, meta, tech, accent, index }: Props) {
+export default function ProjectCard({ slug, title, summary, meta, tech, accent, index, reveal }: Props) {
   const onMove = (e: PointerEvent<HTMLAnchorElement>) => {
     const b = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--mx', `${e.clientX - b.left}px`);
@@ -14,6 +15,7 @@ export default function ProjectCard({ slug, title, summary, meta, tech, accent, 
   return (
     <Link href={`/projects/${slug}/`} className="card" style={{ ['--accent-p' as string]: accent }} onPointerMove={onMove}>
       <div className="card__media">
+        <Reveal kind={reveal}>
         <img
           src={`/images/projects/${slug}-sm.webp`}
           srcSet={`/images/projects/${slug}-sm.webp 800w, /images/projects/${slug}.webp 1600w`}
@@ -24,6 +26,7 @@ export default function ProjectCard({ slug, title, summary, meta, tech, accent, 
           width={800}
           height={500}
         />
+        </Reveal>
       </div>
       <div className="card__body">
         <span className="card__num">{String(index).padStart(2, '0')}</span>
