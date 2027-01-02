@@ -6,6 +6,7 @@ import Reveal from './Reveal';
 /** One featured project on the home page: big artwork on one side, the story and three numbers on the other. */
 export default function FeatureRow({ project, index, flip }: { project: Project; index: number; flip?: boolean }) {
   const repo = project.links.find((l) => l.href.includes('github.com'));
+  const site = project.links.find((l) => !l.href.includes('github.com'));
   return (
     <article className={`feat${flip ? ' feat--flip' : ''}`} style={{ ['--accent-p' as string]: project.accent }}>
       <Link href={`/projects/${project.slug}/`} className="feat__media" aria-label={`${project.title} case study`}>
@@ -62,9 +63,12 @@ export default function FeatureRow({ project, index, flip }: { project: Project;
             <a href={repo.href} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">
               <GitHubIcon /> Code
             </a>
-          ) : project.private ? (
-            <span className="private-note">Private repository · demo on request</span>
+          ) : site ? (
+            <a href={site.href} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">
+              {site.label}
+            </a>
           ) : null}
+          {!repo && project.private ? <span className="private-note">Private repository · demo on request</span> : null}
         </div>
       </div>
     </article>

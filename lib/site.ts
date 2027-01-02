@@ -14,7 +14,7 @@ export const site = {
 
 export const about = [
   'I finished my BSc in Computer Science & Information Technology at the University of KwaZulu-Natal in 2026, with a double major in Computer Science and Mathematics. I like owning a system end to end: the architecture, the data, the server and the last detail of the interface.',
-  'Right now that means CropMark, a shop management system I designed and built alone for a working print shop, and Moodonic, a native C++ music player that analyses your library and maps it by mood. At university I led Confident Agent, an AI agent that checks its own code against real API specifications before handing it over.',
+  'Right now that means CropMark, a cloud-based shop management system I designed and built alone for a working print shop and now offer to others at cropmark.co.za, and Moodonic, a native C++ music player that analyses your library and maps it by mood. At university I led Confident Agent, an AI agent that checks its own code against real API specifications before handing it over.',
   'Before and during my degree I spent over five years at RM Graphic Solutions in Durban, first in IT support and hardware, then in sales and account management. I know what breaks in the real world, and I know how to explain it to the person it broke for.',
 ];
 

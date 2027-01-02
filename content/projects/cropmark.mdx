@@ -3,7 +3,7 @@ title: "CropMark"
 subtitle: "Shop management system for print and sign shops"
 meta: "Full-stack product · Solo: architecture, server and code"
 role: "Designed and built it alone, from the architecture and database to the server, security and deployment."
-summary: "A full-stack system that runs a print shop's day: quotes, invoices, payments, a live production board, customer approvals, collection and returns."
+summary: "A cloud-based system that runs a print shop's day: quotes, invoices, payments, a live production board, customer approvals, collection and returns. Now at cropmark.co.za."
 accent: "#C9A24A"
 order: 1
 featured: true
@@ -26,12 +26,14 @@ tech:
   - "Jinja2, Turbo & vanilla JS"
   - "Server-Sent Events"
   - "ReportLab PDFs, Pillow, QR codes"
-  - "Docker Compose"
-  - "Cloudflare Tunnel"
+  - "Docker Compose & Cloudflare"
+  - "WebGL, GSAP & Lenis (home page)"
   - "pytest"
-links: []
+links:
+  - label: "Visit cropmark.co.za"
+    href: "https://cropmark.co.za"
 ---
-CropMark is the system I'm building to run a print and sign shop from the first WhatsApp message to the day the customer collects. It replaces a mix of WhatsApp Web, a notebook, QuickBooks quotes and a Trello board with one web app, and it is being tested in a working print shop in Durban. **I designed and built all of it myself: the architecture, the database, the server, the security and the deployment.**
+CropMark is the system I'm building to run a print and sign shop from the first WhatsApp message to the day the customer collects. It replaces a mix of WhatsApp Web, a notebook, QuickBooks quotes and a Trello board with one cloud-based web app, and it is being tested in a working print shop in Durban. It now has its own home page at [cropmark.co.za](https://cropmark.co.za), where other shops can book a demo; the current version is 0.28. **I designed and built all of it myself: the architecture, the database, the server, the security and the deployment.**
 
 ## The problem
 
@@ -55,7 +57,7 @@ A FastAPI app with server-rendered Jinja pages, and small client-side "islands" 
 
 All business rules live in one services layer, split into modules by area (orders, payments, board, proofs, handover and so on). Web routes, the API and a planned AI assistant all call the same services, so a rule is written once. Every table carries a `tenant_id`, so the same install can later serve more than one shop. The schema is versioned with Alembic and upgrades itself on startup.
 
-It runs in Docker Compose with PostgreSQL 16, and can be published through a Cloudflare Tunnel without opening a port on the shop's router.
+It is cloud based: each shop gets its own private address, like yourshop.cropmark.co.za, and its own PostgreSQL 16 database, so shops sign in from any browser and nothing is installed at the counter. Each install runs in Docker Compose and is published through Cloudflare.
 
 ## Built to be trusted with money
 
@@ -63,6 +65,14 @@ It runs in Docker Compose with PostgreSQL 16, and can be published through a Clo
 - **Audit log:** every sign-in, payment, card move and setting change is written in the same transaction as the change itself, so the record and the change happen together or not at all. The app has no way to edit or delete it. CSV exports stream, and cells that could run as spreadsheet formulas are neutralised.
 - **Security:** scrypt password hashes, server-side sessions with idle timeouts, account lockout and per-address throttling, cross-site request checks, and a Content-Security-Policy with HSTS on every page.
 - **Performance:** measured with 6,000 cards, 3,000 customers and 300,000 audit rows, the board loads in about 50–85 ms and a card opens in about 10 ms. Indexes are shaped so "newest N for this card" never scans the table, and uploaded artwork gets a thumbnail and a preview so nobody downloads a 30 MB original to look at a card.
+
+## The home page at cropmark.co.za
+
+CropMark's public home page markets it to other print and sign shops. I built it as plain HTML, CSS and JavaScript with no build step, served by Cloudflare Pages, and gave it a print theme:
+
+- **A CMYK ink spill drawn in WebGL** behind the hero, on a craft cutting mat with ruler marks, around a looping production board where cards move and notices pop in.
+- **"One order, through the press":** on wide screens the section pins while you scroll, and a single sheet goes from quote to invoice, a PAID stamp, a proof, the customer's approval on their phone, a CMYK print pass and a trimmed parcel with its QR code, built with GSAP ScrollTrigger and Lenis smooth scrolling.
+- **Honest and accessible:** phones, reduced motion and no JavaScript get the same seven steps as plain screens, a button pauses the loops, every customer in the screens is a sample label, and planned features (the WhatsApp inbox and QuickBooks sync) are marked as planned.
 
 ## What's next
 
