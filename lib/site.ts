@@ -9,31 +9,31 @@ export const site = {
   location: 'Durban, South Africa',
   cv: '/files/Jawad_Kachbal_CV.pdf',
   description:
-    'Jawad Kachbal is a software engineer and UKZN Computer Science graduate who designs agentic AI systems and the tests that prove they can be trusted.',
+    'Jawad Kachbal is a software engineer and UKZN Computer Science graduate who builds full-stack systems, native apps and AI agents, end to end.',
 };
 
 export const about = [
-  'I finished my BSc in Computer Science & Information Technology at the University of KwaZulu-Natal in 2026, with a double major in Computer Science and Mathematics. Most of what I build sits where software has to be trusted: agents that check their own work, systems that stay correct under load, models measured against a fixed test set.',
-  'My biggest project so far is Confident Agent. I led a team of five and owned the architecture: how the model, the verification tool and the release decision fit together, and the benchmark and independent evaluator that tested it.',
+  'I finished my BSc in Computer Science & Information Technology at the University of KwaZulu-Natal in 2026, with a double major in Computer Science and Mathematics. I like owning a system end to end: the architecture, the data, the server and the last detail of the interface.',
+  'Right now that means CropMark, a shop management system I designed and built alone for a working print shop, and Moodonic, a native C++ music player that analyses your library and maps it by mood. At university I led Confident Agent, an AI agent that checks its own code against real API specifications before handing it over.',
   'Before and during my degree I spent over five years at RM Graphic Solutions in Durban, first in IT support and hardware, then in sales and account management. I know what breaks in the real world, and I know how to explain it to the person it broke for.',
 ];
 
 export const skills: { group: string; items: string[] }[] = [
   {
-    group: 'AI & agents',
-    items: ['Agentic AI architecture', 'LLM tool use & function calling', 'Benchmark & evaluator design', 'BERT fine-tuning', 'PyTorch', 'scikit-learn'],
+    group: 'Backend & web',
+    items: ['FastAPI', 'SQLAlchemy & Alembic', 'PostgreSQL', 'REST & Server-Sent Events', 'Next.js & React', 'Docker Compose'],
   },
   {
-    group: 'Languages',
-    items: ['Python', 'C++17', 'Java', 'C#', 'TypeScript', 'SQL', 'Kotlin'],
+    group: 'Native & systems',
+    items: ['C++20', 'Qt 6', 'Multi-threading', 'Audio DSP', 'CMake & vcpkg', 'Unity 6 & HLSL'],
   },
   {
-    group: 'Systems & graphics',
-    items: ['Multi-threading', 'Qt 6', 'Unity 6 / URP', 'HLSL & ShaderLab', 'MySQL & JDBC', 'Flask'],
+    group: 'AI & data',
+    items: ['Agentic AI architecture', 'LLM tool use', 'Benchmark & evaluator design', 'BERT fine-tuning', 'PyTorch', 'scikit-learn'],
   },
   {
-    group: 'Tools',
-    items: ['Git & GitHub', 'Next.js', 'Node.js', 'OpenAPI', 'Pyright', 'Hardware & troubleshooting'],
+    group: 'Languages & tools',
+    items: ['Python', 'TypeScript', 'Java', 'C#', 'SQL', 'Git & GitHub', 'pytest', 'Hardware & troubleshooting'],
   },
 ];
 

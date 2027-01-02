@@ -3,6 +3,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 
 export type ProjectLink = { label: string; href: string };
+export type ProjectStat = { value: string; label: string; note?: string };
 export type Project = {
   slug: string;
   title: string;
@@ -12,6 +13,9 @@ export type Project = {
   accent: string;
   order: number;
   featured: boolean;
+  private?: boolean;
+  role?: string;
+  stats?: ProjectStat[];
   tech: string[];
   links: ProjectLink[];
   body: string;

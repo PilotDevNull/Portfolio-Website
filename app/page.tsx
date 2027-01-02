@@ -1,19 +1,17 @@
 import Link from 'next/link';
 import HeroShader from '@/components/HeroShader';
 import HeroIntro, { Words } from '@/components/HeroIntro';
-import AgentPipeline from '@/components/AgentPipeline';
+import FeatureRow from '@/components/FeatureRow';
 import ProjectCard from '@/components/ProjectCard';
 import Contact from '@/components/Contact';
 import { ArrowIcon, DownloadIcon, GitHubIcon, LinkedInIcon } from '@/components/Icons';
 import { getProjects } from '@/lib/projects';
 import { about, education, experience, site, skills } from '@/lib/site';
 
-const reportUrl =
-  'https://github.com/PilotDevNull/Confident-Agent-COMP301-Project/blob/main/COMP301%20Project%20Final%20Submission/Final%20Report%20and%20Documentation/Final%20Report/COMP301%20The%20Skeptics%20Final%20Report.pdf';
-
 export default function Home() {
   const projects = getProjects();
-  const rest = projects.filter((p) => p.slug !== 'confident-agent');
+  const featured = projects.filter((p) => p.featured);
+  const rest = projects.filter((p) => !p.featured);
   const marquee = skills.flatMap((s) => s.items);
 
   return (
@@ -28,11 +26,11 @@ export default function Home() {
               <span className="pulse" aria-hidden="true" /> {site.title} · {site.location}
             </p>
             <h1 className="hero__title">
-              <Words text="I build AI agents that know when not to be trusted." accent={['trusted']} />
+              <Words text="I build software that holds up in the real world." accent={['real', 'world']} />
             </h1>
             <p className="hero__lead" data-enter>
-              Computer Science graduate from UKZN. I design agentic AI systems, the checks that run inside them,
-              and the benchmarks that prove they work.
+              Computer Science graduate from UKZN. I build full-stack systems, native desktop apps and AI agents,
+              from the architecture down to the last pixel.
             </p>
             <div className="hero__actions" data-enter>
               <a href="#work" className="btn btn--primary">
@@ -44,7 +42,7 @@ export default function Home() {
             </div>
             <ul className="hero__facts">
               <li data-pop>
-                <strong>55% → 2.3%</strong> hallucinated API code reaching the user, in Confident Agent
+                <strong>Python · C++ · TypeScript</strong> full-stack, native and AI
               </li>
               <li data-pop>
                 <strong>5+ years</strong> in IT support and client work
@@ -61,57 +59,17 @@ export default function Home() {
         </a>
       </section>
 
-      {/* ——— Featured: Confident Agent ——— */}
+      {/* ——— Selected work ——— */}
       <section className="section feature" id="work">
         <div className="wrap">
-          <div className="feature__head">
-            <p className="eyebrow" data-reveal>Featured project · COMP301 · Group leader</p>
-            <h2 className="h2" data-reveal>
-              Confident Agent <span className="muted">stops hallucinated API calls before they ship.</span>
-            </h2>
-            <p className="lead" data-reveal>
-              Language models write plausible code against APIs that don&apos;t exist, at versions that were retired.
-              I led a team of five and owned the architecture: a local model, a verifier it calls inside its own loop,
-              and a policy that decides whether the code is safe to hand over.
-            </p>
-          </div>
-
-          <div className="stats" data-reveal-group>
-            <div className="stat stat--big">
-              <span className="stat__label">Hallucinated code reaching the user</span>
-              <span className="stat__value">
-                <s>55.2%</s> <span data-count="2.3" data-from="55.2">2.3</span>%
-              </span>
-              <span className="stat__note">worst case across three quantizations, down from 50.8–55.2% to 1.6–2.3%</span>
-            </div>
-            <div className="stat">
-              <span className="stat__label">Correct code delivered</span>
-              <span className="stat__value"><span data-count="51.5">51.5</span>%</span>
-              <span className="stat__note">up from 24.9–36.9%</span>
-            </div>
-            <div className="stat">
-              <span className="stat__label">Benchmark tasks</span>
-              <span className="stat__value"><span data-count="1000">1,000</span></span>
-              <span className="stat__note">scored by an independent sandboxed evaluator</span>
-            </div>
-            <div className="stat">
-              <span className="stat__label">Paired runs</span>
-              <span className="stat__value"><span data-count="2970">2,970</span></span>
-              <span className="stat__note">baseline vs agent, pre-registered analysis</span>
-            </div>
-          </div>
-
-          <div data-reveal>
-            <AgentPipeline />
-          </div>
-
-          <div className="feature__actions" data-reveal>
-            <Link href="/projects/confident-agent/" className="btn btn--primary">
-              Read the case study <ArrowIcon />
-            </Link>
-            <a href={reportUrl} className="btn btn--ghost" target="_blank" rel="noopener noreferrer">
-              Open the final report
-            </a>
+          <p className="eyebrow" data-reveal>Selected work</p>
+          <h2 className="h2" data-reveal>
+            Three kinds of engineering. <span className="muted">A shop&apos;s back office, a desktop app and an AI agent.</span>
+          </h2>
+          <div className="feats">
+            {featured.map((p, i) => (
+              <FeatureRow key={p.slug} project={p} index={i + 1} flip={i % 2 === 1} />
+            ))}
           </div>
         </div>
       </section>
@@ -125,7 +83,7 @@ export default function Home() {
           </h2>
           <div className="grid" data-reveal-group>
             {rest.map((p, i) => (
-              <ProjectCard key={p.slug} index={i + 2} {...p} />
+              <ProjectCard key={p.slug} index={i + featured.length + 1} {...p} />
             ))}
           </div>
         </div>

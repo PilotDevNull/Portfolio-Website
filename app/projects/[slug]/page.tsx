@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { compileMDX } from 'next-mdx-remote/rsc';
 import Contact from '@/components/Contact';
+import AgentPipeline from '@/components/AgentPipeline';
 import { ArrowIcon, GitHubIcon } from '@/components/Icons';
 import { getProject, getProjects } from '@/lib/projects';
 
@@ -30,7 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   if (!project) notFound();
   const all = getProjects();
   const next = all[(all.findIndex((p) => p.slug === slug) + 1) % all.length];
-  const { content } = await compileMDX({ source: project.body });
+  const { content } = await compileMDX({ source: project.body, components: { AgentPipeline } });
 
   return (
     <>
@@ -41,6 +42,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <p className="eyebrow" data-reveal>{project.meta}</p>
             <h1 className="project__title" data-reveal>{project.title}</h1>
             <p className="project__subtitle" data-reveal>{project.subtitle}</p>
+            {project.role ? <p className="project__role" data-reveal>{project.role}</p> : null}
             <div className="project__actions" data-reveal>
               {project.links.map((l, i) => (
                 <a
@@ -53,6 +55,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                   {l.href.includes('github.com') && i === 0 ? <GitHubIcon /> : null} {l.label}
                 </a>
               ))}
+              {project.private ? <span className="private-note">Private repository · demo on request</span> : null}
             </div>
           </div>
           <div className="wrap">

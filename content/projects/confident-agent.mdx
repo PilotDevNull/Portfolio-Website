@@ -4,8 +4,19 @@ subtitle: "Static Verification of REST API Hallucinations in LLM-Generated Code"
 meta: "COMP301 Group Project · The Skeptics · Team of 5 · Group Leader"
 summary: "An agent that catches hallucinated REST API calls in LLM-generated code before they reach the user."
 accent: "#3D95E8"
-order: 1
+order: 3
 featured: true
+role: "Led a team of five and owned the architecture, the benchmark and the evaluator."
+stats:
+  - value: "2.3%"
+    label: "hallucinated code reaching users"
+    note: "down from up to 55.2%"
+  - value: "51.5%"
+    label: "correct code delivered"
+    note: "up from 24.9–36.9%"
+  - value: "1,000"
+    label: "benchmark tasks"
+    note: "scored by an independent evaluator"
 tech:
   - "Python"
   - "TypeScript & Node.js"
@@ -19,7 +30,7 @@ links:
   - label: "Read the final report"
     href: "https://github.com/PilotDevNull/Confident-Agent-COMP301-Project/blob/main/COMP301%20Project%20Final%20Submission/Final%20Report%20and%20Documentation/Final%20Report/COMP301%20The%20Skeptics%20Final%20Report.pdf"
 ---
-<p>My biggest project to date. Language models write plausible code that calls web APIs which do not exist, at versions that have been retired, with parameters the provider never documented. I led a team of five to test whether an agent can stop those REST API hallucinations from <em>reaching the user</em>, guided by one idea: a Confident Agent is not one that is always correct, but one that knows when it should not be trusted.</p>
+<p>My biggest university project. Language models write plausible code that calls web APIs which do not exist, at versions that have been retired, with parameters the provider never documented. I led a team of five to test whether an agent can stop those REST API hallucinations from <em>reaching the user</em>, guided by one idea: a Confident Agent is not one that is always correct, but one that knows when it should not be trusted.</p>
 
 
 ## My contribution
@@ -43,6 +54,8 @@ links:
 
 
 ## How it works
+
+<AgentPipeline />
 
 
 <p>A local model (Qwen3.5-9B) is paired with a deterministic validation tool that parses the generated Python without running it and checks every API claim across six layers (imports, identifiers, access point, input contract, output contract and security context) against frozen, hashed OpenAPI specifications. The evidence is summarised in an Evidence-Weighted Confidence Score, and a decision policy then delivers, flags, corrects once, or withholds the code. Hard verification constraints, not the score, decide whether anything is released.</p>
