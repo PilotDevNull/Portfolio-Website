@@ -3,22 +3,22 @@ title: "Moodonic"
 subtitle: "A native Windows music player you navigate by mood"
 meta: "Personal project · Solo"
 role: "Designed and built it myself, from the audio analysis to the interface."
-summary: "A native C++20 and Qt 6 music player that analyses every track on-device and lays your library out on a Mood Square."
-accent: "#3C8BFF"
+summary: "A native C++20 and Qt 6 music player that listens to every song on your PC and sorts your library by how it feels, on a Mood Square."
+accent: "#43D1B0"
 order: 2
 featured: true
 reveal: "record"
 private: true
 stats:
-  - value: "16k"
+  - value: "17k"
     label: "lines of C++20"
     note: "Qt 6, no web view"
   - value: "5"
-    label: "audio features per track"
-    note: "computed on-device with a native DSP pipeline"
-  - value: "48"
-    label: "band spectrum"
-    note: "drives the live visualiser"
+    label: "sound features per song"
+    note: "measured on your PC by a native DSP pipeline"
+  - value: "3"
+    label: "sources in one queue"
+    note: "your files, game audio and YouTube Music"
 tech:
   - "C++20"
   - "Qt 6 (Widgets, Multimedia)"
@@ -30,7 +30,7 @@ tech:
   - "vgmstream, LRCLIB, yt-dlp"
 links: []
 ---
-Moodonic is the native successor to my [Music Square](/projects/music-square/) prototype. Music Square proved the idea in Python and the browser; Moodonic rebuilds it as a fast Windows desktop app in C++20 and Qt 6, with a full library, playlists, lyrics and a live visualiser around it.
+Moodonic is the native successor to my [Music Square](/projects/music-square/) prototype. Music Square proved the idea in Python and the browser; Moodonic rebuilds it as a fast Windows desktop app in C++20 and Qt 6, with a full library, playlists, lyrics, YouTube Music and a record-player visualiser around it. This page describes version 1.2.0, with its new Pulse look.
 
 ## The Mood Square
 
@@ -39,6 +39,8 @@ Every track is placed on a plane: **calm to exciting** across, **sad to joyful**
 - Click anywhere for a mix of the nearest-sounding tracks, or drag to sweep a path from one mood to another.
 - **Mood Shuffle** plays within one quadrant; **Mood Swing** hops to a different quadrant on every track.
 - Each track shows as its own cover art in a circle. The covers are drawn into one flattened layer, so thousands of tracks stay smooth to pan and zoom.
+
+![The Mood Square: songs from a sample library as album-art dots on a dark board, with the Play by mood panel](/images/projects/moodonic-shot-mood-square.webp)
 
 ## Native audio analysis
 
@@ -51,16 +53,29 @@ Music Square used librosa. Moodonic replaces it with its own Qt-free C++ pipelin
 
 ## The player around it
 
+- **Now Playing:** the album art becomes a spinning record with a 48-band spectrum ring and a tonearm that follows the song. The record is drawn off the interface thread, so the rest of the app never waits on it.
+- **Lyrics:** sidecar files, embedded tags or LRCLIB, with word-by-word synced scrolling and click-to-seek.
+
+![Now Playing: a spinning record made from the album art, a spectrum ring, the tonearm and synced lyrics](/images/projects/moodonic-shot-now-playing.webp)
+
 - **Library:** recursive folder scan on a worker thread, tags and artwork through TagLib, everything stored in SQLite in WAL mode. Songs, albums, artists, folders, favourites and playlists, with search, sort and play counts.
-- **Lyrics:** sidecar files, embedded tags or LRCLIB, with word-by-word synced scrolling.
-- **Game audio** through vgmstream, exposed as a seekable stream with configurable loops.
-- **Visualiser:** a 48-band spectrum with automatic gain drives four styles behind the Mood Square, with a record player as the centrepiece: the cover becomes a spinning vinyl, and the record slides out and the arm drops when the track changes.
-- **Windows integration:** dark title bar, Mica backdrop, system media controls and taskbar progress.
+- **One queue for everything:** local files, game audio through vgmstream and YouTube Music tracks play, queue and sit in playlists side by side.
+- **Windows integration:** dark title bar, Mica backdrop, rounded corners, media keys, the system media controls and taskbar progress.
+
+![The library's album view from a sample library, with the player bar at the bottom](/images/projects/moodonic-shot-library-albums.webp)
+
+## The Pulse look
+
+Version 1.1 gave Moodonic its own identity, which I designed from a set of mock-ups:
+
+- **Saturn**, the app icon: a small record ringed by a heartbeat line, with each stroke of the beat in a mood colour.
+- **One accent at a time.** Surfaces are flat and near-black so the artwork carries the colour, and the accent follows the mood of the song that is playing: mint for Mellow, yellow for Upbeat, blue for Moody, pink for Intense. It can also follow the album cover or stay plain white.
+- **Figtree** throughout, and every colour and size comes from one theme, so nothing is set by hand on a page.
 
 ## Engineering notes
 
 - The core library has no widget dependency, and one `Track` type serves local files, game audio and streamed songs, so the queue, playlists, lyrics and the Mood Square have no special cases per source.
-- Nothing is sized in pixels: layout comes from font metrics and the display's scale, so it looks right from 1080p to 1440p at any scaling.
+- **One live UI size.** A single setting grows text, rows and controls together, from 90 to 150 percent, and Auto picks the size from the window, so pages reflow and use the space on big screens. Nothing is sized in fixed pixels.
 - Startup and stalls are instrumented: the app logs its boot timings and flags any moment the interface thread is blocked for more than 120 ms.
 
 Parts of the library, lyrics and playlist code were ported from AyraMusic, an open-source player under the Apache 2.0 licence, and that credit stays in the project. The code is in a private repository; I'm happy to demo it.

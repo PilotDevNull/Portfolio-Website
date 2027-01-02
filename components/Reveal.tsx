@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * A project picture that reveals itself with an animation drawn from the project:
  *   print     CropMark: crop marks draw in, then a print head sweeps left to right laying the image down
- *   record    Moodonic: a vinyl record rolls right across and lays the picture down behind it
+ *   record    Moodonic: a record in the mood colours rolls across, drawing the Saturn heartbeat, and lays the picture down behind it
  *   verify    Confident Agent: a scan line checks six layers top to bottom, then a "verified" stamp
  *   shatter   CoreBuster: armour plating cracks and bursts off to expose the art ("Core Bust")
  *   sentiment NLP: review bubbles pop up and sort themselves into negative and positive
@@ -35,6 +35,16 @@ const moodColour = (u: number, v: number) => {
   const c = mix(mix(MOODC[0], MOODC[1], u), mix(MOODC[2], MOODC[3], u), v);
   return `rgb(${c.map(Math.round).join(',')})`;
 };
+// Moodonic's Saturn icon: a heartbeat in the mood colours (flat blue, yellow spike, pink dip, white tail).
+// Points are in a 100 x 40 box and are scaled to the frame, so the line keeps an even width.
+const BEAT = [
+  { cls: 'b-moody', pts: [[0, 20], [30, 20], [36, 27]], span: [0, 36] },
+  { cls: 'b-upbeat', pts: [[36, 27], [44, 4]], span: [36, 44] },
+  { cls: 'b-intense', pts: [[44, 4], [53, 36], [58, 20]], span: [44, 58] },
+  { cls: 'b-white', pts: [[58, 20], [100, 20]], span: [58, 100] },
+];
+const beatPath = (pts: number[][], w: number, h: number) =>
+  pts.map(([x, y], i) => `${i ? 'L' : 'M'}${((x / 100) * w).toFixed(1)} ${((y / 40) * h).toFixed(1)}`).join(' ');
 const SPARKS = 16;
 const FIREWORKS = [
   { x: 28, y: 30, c: '#ffd166' },
@@ -113,6 +123,9 @@ export default function Reveal({
           // The record rolls right across the frame; the picture is laid down behind it.
           // Sizes are read on every frame, so a picture that loads late still gets the right disc.
           const disc = q('.fx-disc')[0] as HTMLElement;
+          const beatSvg = root.querySelector<SVGSVGElement>('.fx-beat')!;
+          const beat = Array.from(beatSvg.querySelectorAll<SVGPathElement>('path'));
+          let beatSize = '';
           const p = { t: 0 };
           const draw = () => {
             const w = root.clientWidth;
@@ -125,11 +138,24 @@ export default function Reveal({
             gsap.set(disc, { x, rotation: d ? ((x - startX) / (Math.PI * d)) * 360 : 0 });
             const shown = w ? Math.max(0, Math.min(100, ((x + d / 2) / w) * 100)) : 0;
             img.style.clipPath = `inset(0 ${100 - shown}% 0 0)`;
+            // The Saturn heartbeat draws itself behind the record, one mood stroke at a time.
+            const bw = beatSvg.clientWidth;
+            const bh = beatSvg.clientHeight;
+            if (`${bw}x${bh}` !== beatSize && bw && bh) {
+              beatSize = `${bw}x${bh}`;
+              beatSvg.setAttribute('viewBox', `0 0 ${bw} ${bh}`);
+              beat.forEach((seg, k) => seg.setAttribute('d', beatPath(BEAT[k].pts, bw, bh)));
+            }
+            beat.forEach((seg, k) => {
+              const [a, b] = BEAT[k].span;
+              seg.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, (shown - a) / (b - a))));
+            });
           };
           gsap.set(disc, { opacity: 1 });
           draw();
           tl.to(p, { t: 1, duration: 2.1, ease: 'power1.inOut', onUpdate: draw })
-            .set(disc, { opacity: 0 });
+            .set(disc, { opacity: 0 })
+            .to(q('.fx-beat'), { opacity: 0, duration: 0.6, ease: 'power2.out' }, '+=0.15');
           break;
         }
         case 'verify': {
@@ -287,6 +313,11 @@ function Layers({ kind }: { kind: RevealKind }) {
     case 'record':
       return (
         <div className="fx-layer" aria-hidden="true">
+          <svg className="fx-beat">
+            {BEAT.map((b) => (
+              <path key={b.cls} className={b.cls} d={beatPath(b.pts, 100, 40)} pathLength={1} />
+            ))}
+          </svg>
           <div className="fx-disc">
             <span className="fx-disc__label" />
           </div>
