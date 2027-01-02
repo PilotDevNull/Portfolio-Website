@@ -499,7 +499,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .fx__img > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fx-layer { display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .js .fx .fx-layer { display: block; }
-.fx--done:not(.fx--armed) .fx-layer { display: none; }
+.fx--done:not([data-fx='print']) .fx-layer { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .fx-layer { display: none !important; } }
 
 /* print: crop marks and a print head */
@@ -580,7 +580,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 /* threads: a warehouse of conveyor belts */
 .fx { container-type: inline-size; }
-.fx-layer--warehouse { display: none; flex-direction: column; background: #17110d; }
+.fx-layer--warehouse { display: none; flex-direction: column; }
 .js .fx .fx-layer--warehouse { display: flex; }
 .fx-belt { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: space-evenly; padding: 0 4% 3.2cqw; background: linear-gradient(#1e1611, #231912); border-bottom: 1px solid #000; }
 .fx-rollers { position: absolute; left: 0; right: 0; bottom: 0; height: 2.4cqw; background: repeating-linear-gradient(90deg, #3a3a40 0 10px, #25252a 10px 12px), #2a2a2f; border-top: 2px solid #e35b2d; box-shadow: 0 -6px 14px rgba(227, 91, 45, 0.25); }
