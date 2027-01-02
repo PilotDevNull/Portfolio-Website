@@ -9,14 +9,14 @@ gsap.registerPlugin(ScrollTrigger);
 /**
  * A project picture that reveals itself with an animation drawn from the project:
  *   print     CropMark: crop marks draw in, then a print head sweeps left to right laying the image down
- *   record    Moodonic: a vinyl record rolls in, settles, and the image opens out from its label
+ *   record    Moodonic: a vinyl record rolls right across and lays the picture down behind it
  *   verify    Confident Agent: a scan line checks six layers top to bottom, then a "verified" stamp
  *   shatter   CoreBuster: armour plating cracks and bursts off to expose the art ("Core Bust")
  *   sentiment NLP: review bubbles pop up and sort themselves into negative and positive
- *   threads   Nexus Logistics: worker threads drain in parallel lanes at different speeds
- *   mood      Music Square: the four mood quadrants slide apart from the centre
- *   curtain   Starlight Carnival: striped tent curtains pull open
- *   shader    This site: the hero's blue and amber glow dissolves outwards
+ *   threads   Nexus Logistics: orders drop onto three conveyor belts, get scanned and ship out, each belt at its own pace
+ *   mood      Music Square: a lit mood grid with a wandering playhead and a bouncing equaliser, then the tiles flip away
+ *   curtain   Starlight Carnival: marquee bulbs chase, fireworks go up, the tent curtains open
+ *   shader    This site: its own code types out, the build runs, and the editor opens onto the page
  * It plays once, when the picture scrolls into view. Without JavaScript, or with reduced motion,
  * the picture simply shows.
  */
@@ -27,6 +27,44 @@ const BUBBLES = [
   { t: 'Loved it', pos: true }, { t: 'Refunded', pos: false }, { t: 'Masterpiece', pos: true },
   { t: 'Buggy', pos: false }, { t: '10/10', pos: true }, { t: 'Boring', pos: false },
   { t: 'Great story', pos: true }, { t: 'Crashes', pos: false },
+];
+const MOOD = { n: 6 };
+const MOODC = [[0x5a, 0xe0, 0xd0], [0xff, 0xc2, 0x5a], [0x6a, 0x7c, 0xff], [0xff, 0x5a, 0xa8]];
+const moodColour = (u: number, v: number) => {
+  const mix = (a: number[], b: number[], t: number) => a.map((x, i) => x + (b[i] - x) * t);
+  const c = mix(mix(MOODC[0], MOODC[1], u), mix(MOODC[2], MOODC[3], u), v);
+  return `rgb(${c.map(Math.round).join(',')})`;
+};
+const SPARKS = 16;
+const FIREWORKS = [
+  { x: 28, y: 30, c: '#ffd166' },
+  { x: 70, y: 22, c: '#ff5aa8' },
+  { x: 52, y: 44, c: '#5ae0d0' },
+];
+const BULBS = (() => {
+  const out: { x: number; y: number }[] = [];
+  const nx = 16, ny = 9;
+  for (let i = 0; i < nx; i++) out.push({ x: 3 + (94 * i) / (nx - 1), y: 4 });
+  for (let i = 1; i < ny; i++) out.push({ x: 97, y: 4 + (92 * i) / (ny - 1) });
+  for (let i = nx - 2; i >= 0; i--) out.push({ x: 3 + (94 * i) / (nx - 1), y: 96 });
+  for (let i = ny - 2; i >= 1; i--) out.push({ x: 3, y: 4 + (92 * i) / (ny - 1) });
+  return out;
+})();
+const ORDERS = [
+  ['#1042', '#1043', '#1044', '#1045'],
+  ['#2210', '#2211', '#2212'],
+  ['#3307', '#3308', '#3309', '#3310'],
+];
+const CODE: [string, string][][] = [
+  [['k', 'export default function'], ['f', ' Home'], ['p', '() {']],
+  [['k', '  return'], ['p', ' (']],
+  [['t', '    <main>']],
+  [['t', '      <Hero'], ['a', ' shader'], ['t', ' />']],
+  [['t', '      <Work'], ['a', ' projects'], ['p', '={'], ['f', 'featured'], ['p', '}'], ['t', ' />']],
+  [['t', '      <Reveal'], ['a', ' kind'], ['p', '='], ['s', '"print"'], ['t', ' />']],
+  [['t', '    </main>']],
+  [['p', '  );']],
+  [['p', '}']],
 ];
 const LAYERS = ['Imports', 'Identifiers', 'Access point', 'Input contract', 'Output contract', 'Security'];
 
@@ -72,18 +110,26 @@ export default function Reveal({
           break;
         }
         case 'record': {
-          const w = root.clientWidth;
+          // The record rolls right across the frame; the picture is laid down behind it.
+          // Sizes are read on every frame, so a picture that loads late still gets the right disc.
           const disc = q('.fx-disc')[0] as HTMLElement;
-          const d = disc.offsetWidth;
-          const endX = w * 0.5 - d / 2;
-          const startX = -d * 1.1;
-          const turns = ((endX - startX) / (Math.PI * d)) * 360;
-          gsap.set(img, { clipPath: 'circle(0% at 50% 50%)' });
-          gsap.set(disc, { x: startX, rotation: 0, opacity: 1 });
-          tl.to(disc, { x: endX, rotation: turns, duration: 1.4, ease: 'power3.out' })
-            .to(disc, { rotation: `+=${120}`, duration: 0.6, ease: 'none' })
-            .to(img, { clipPath: 'circle(75% at 50% 50%)', duration: 1.1, ease: 'power3.inOut' }, '-=0.2')
-            .to(disc, { scale: 0.2, opacity: 0, duration: 0.7, ease: 'power2.in' }, '<');
+          const p = { t: 0 };
+          const draw = () => {
+            const w = root.clientWidth;
+            const h = root.clientHeight;
+            const d = Math.round(Math.min(h * 0.82, w * 0.62));
+            const startX = -d * 1.05;
+            const endX = w + d * 0.05;
+            const x = startX + (endX - startX) * p.t;
+            Object.assign(disc.style, { width: `${d}px`, height: `${d}px`, top: `${Math.round((h - d) / 2)}px` });
+            gsap.set(disc, { x, rotation: d ? ((x - startX) / (Math.PI * d)) * 360 : 0 });
+            const shown = w ? Math.max(0, Math.min(100, ((x + d / 2) / w) * 100)) : 0;
+            img.style.clipPath = `inset(0 ${100 - shown}% 0 0)`;
+          };
+          gsap.set(disc, { opacity: 1 });
+          draw();
+          tl.to(p, { t: 1, duration: 2.1, ease: 'power1.inOut', onUpdate: draw })
+            .set(disc, { opacity: 0 });
           break;
         }
         case 'verify': {
@@ -113,6 +159,7 @@ export default function Reveal({
               ease: 'power3.out',
               stagger: { each: 0.03, from: 'center', grid: [SHARDS.rows, SHARDS.cols] },
             }, '+=0.05')
+            .to(q('.fx-crack'), { opacity: 0, duration: 0.45, ease: 'power2.out' }, '<0.15')
             .fromTo(img, { scale: 1.08, filter: 'brightness(1.6)' }, { scale: 1, filter: 'brightness(1)', duration: 0.9, ease: 'power2.out' }, '<');
           break;
         }
@@ -131,35 +178,70 @@ export default function Reveal({
           break;
         }
         case 'threads': {
-          const lanes = q('.fx-lane');
-          tl.to(lanes, {
-            scaleX: 0,
-            duration: () => gsap.utils.random(0.7, 1.6),
-            delay: () => gsap.utils.random(0, 0.35),
-            ease: 'power2.in',
+          // Orders land on three conveyor belts; each belt is its own worker thread and ships at its own pace.
+          const belts = q('.fx-belt');
+          const boxes = q('.fx-box');
+          gsap.set(boxes, { y: -60, opacity: 0, rotation: () => gsap.utils.random(-8, 8) });
+          gsap.set(q('.fx-scanbeam'), { opacity: 0 });
+          tl.to(boxes, { y: 0, opacity: 1, rotation: 0, duration: 0.45, ease: 'bounce.out', stagger: { each: 0.06, from: 'random' } })
+            .to(q('.fx-rollers'), { backgroundPositionX: '+=120px', duration: 2.4, ease: 'none' }, 0)
+            .to(q('.fx-scanbeam'), { opacity: 1, duration: 0.12, yoyo: true, repeat: 3 }, 0.55)
+            .to(q('.fx-tick'), { opacity: 1, scale: 1, duration: 0.25, stagger: 0.12, ease: 'back.out(3)' }, 0.75);
+          belts.forEach((belt, i) => {
+            tl.to(belt, { xPercent: 105, duration: gsap.utils.random(0.8, 1.3), ease: 'power2.in' }, 1.15 + i * gsap.utils.random(0.05, 0.3));
           });
           break;
         }
         case 'mood': {
-          const off = 55;
-          tl.to(q('.fx-quad--tl'), { xPercent: -off, yPercent: -off, duration: 1.1, ease: 'power3.inOut' })
-            .to(q('.fx-quad--tr'), { xPercent: off, yPercent: -off, duration: 1.1, ease: 'power3.inOut' }, '<')
-            .to(q('.fx-quad--bl'), { xPercent: -off, yPercent: off, duration: 1.1, ease: 'power3.inOut' }, '<')
-            .to(q('.fx-quad--br'), { xPercent: off, yPercent: off, duration: 1.1, ease: 'power3.inOut' }, '<')
-            .to(q('.fx-quad'), { opacity: 0, duration: 0.4 }, '-=0.35');
+          // A lit mood grid: tiles glow in, a playhead wanders the square, the equaliser bounces, tiles flip away.
+          const tiles = q('.fx-tile');
+          const dot = q('.fx-playhead');
+          gsap.set(tiles, { scale: 0, opacity: 0 });
+          gsap.set(dot, { left: '20%', top: '70%', scale: 0 });
+          gsap.set(q('.fx-eq i'), { scaleY: 0.15 });
+          tl.to(tiles, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2)', stagger: { each: 0.03, from: 'center', grid: [MOOD.n, MOOD.n] } })
+            .to(q('.fx-eq i'), { scaleY: () => gsap.utils.random(0.3, 1), duration: 0.18, repeat: 7, yoyo: true, repeatRefresh: true, ease: 'sine.inOut', stagger: 0.02 }, 0.2)
+            .to(dot, { scale: 1, duration: 0.25, ease: 'back.out(3)' }, 0.45)
+            .to(dot, { keyframes: [{ left: '35%', top: '40%' }, { left: '62%', top: '30%' }, { left: '78%', top: '62%' }], duration: 1.2, ease: 'sine.inOut' }, 0.6)
+            .to(tiles, { scale: 1.12, duration: 0.15, yoyo: true, repeat: 1, stagger: { each: 0.025, from: 'start', grid: [MOOD.n, MOOD.n], axis: 'x' } }, 0.6)
+            .to(tiles, { rotateY: 90, opacity: 0, duration: 0.45, ease: 'power2.in', stagger: { each: 0.035, from: MOOD.n * (MOOD.n - 2) + (MOOD.n - 2), grid: [MOOD.n, MOOD.n] } }, 1.85)
+            .to([dot, q('.fx-eq'), q('.fx-moodground')], { opacity: 0, duration: 0.4 }, 2.2);
           break;
         }
         case 'curtain': {
-          tl.to(q('.fx-curtain--l'), { xPercent: -100, skewY: 4, duration: 1.3, ease: 'power3.inOut' })
+          // Marquee bulbs chase round the frame, fireworks go up, the tent curtains open.
+          const bulbs = q('.fx-bulb');
+          gsap.set(bulbs, { opacity: 0.25 });
+          gsap.set(q('.fx-spark'), { x: 0, y: 0, opacity: 0, scale: 0.4 });
+          tl.to(bulbs, { opacity: 1, duration: 0.08, stagger: { each: 0.025, repeat: 1, yoyo: true } })
+            .to(bulbs, { opacity: 1, duration: 0.2 })
+            .to(q('.fx-firework'), { opacity: 1, duration: 0.01, stagger: 0.25 }, 0.5)
+            .to(q('.fx-spark'), {
+              x: (i: number) => Math.cos(((i % SPARKS) / SPARKS) * Math.PI * 2) * 95,
+              y: (i: number) => Math.sin(((i % SPARKS) / SPARKS) * Math.PI * 2) * 95 + 10,
+              opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out',
+              stagger: (i: number) => Math.floor(i / SPARKS) * 0.25,
+            }, 0.5)
+            .to(q('.fx-spark'), { opacity: 0, y: '+=18', duration: 0.5, ease: 'power1.in', stagger: (i: number) => Math.floor(i / SPARKS) * 0.25 }, 1.05)
+            .to(q('.fx-curtain--l'), { xPercent: -100, skewY: 4, duration: 1.3, ease: 'power3.inOut' }, 1.0)
             .to(q('.fx-curtain--r'), { xPercent: 100, skewY: -4, duration: 1.3, ease: 'power3.inOut' }, '<')
-            .to(q('.fx-valance'), { yPercent: -100, duration: 0.6, ease: 'power2.in' }, '-=0.4');
+            .to(q('.fx-valance'), { yPercent: -100, duration: 0.6, ease: 'power2.in' }, '-=0.45')
+            .to(bulbs, { opacity: 0, duration: 0.5, stagger: { each: 0.01, from: 'random' } }, '-=0.3');
           break;
         }
         case 'shader': {
-          gsap.set(img, { clipPath: 'circle(0% at 50% 55%)', filter: 'blur(14px) saturate(1.6)' });
-          tl.to(q('.fx-blob'), { scale: 1.6, opacity: 0, duration: 1.4, stagger: 0.1, ease: 'power2.out' })
-            .to(img, { clipPath: 'circle(80% at 50% 55%)', filter: 'blur(0px) saturate(1)', duration: 1.3, ease: 'power3.out' }, 0.1)
-            .to(q('.fx-layer'), { opacity: 0, duration: 0.8, ease: 'power2.out' }, 0.3);
+          // This site builds itself: code types out, the build runs, the editor opens onto the page.
+          const lines = q('.fx-code li');
+          gsap.set(lines, { clipPath: 'inset(0 100% 0 0)' });
+          gsap.set(q('.fx-build'), { opacity: 0, y: 8 });
+          gsap.set(q('.fx-bar i'), { scaleX: 0 });
+          tl.to(lines, { clipPath: 'inset(0 0% 0 0)', duration: 0.22, ease: 'steps(12)', stagger: 0.13 })
+            .to(q('.fx-build'), { opacity: 1, y: 0, duration: 0.25 })
+            .to(q('.fx-bar i'), { scaleX: 1, duration: 0.6, ease: 'power1.inOut' })
+            .to(q('.fx-done'), { opacity: 1, duration: 0.15 })
+            .to(q('.fx-editor__top'), { yPercent: -101, duration: 0.8, ease: 'power3.inOut' }, '+=0.2')
+            .to(q('.fx-editor__bottom'), { yPercent: 101, duration: 0.8, ease: 'power3.inOut' }, '<')
+            .fromTo(img, { scale: 1.06 }, { scale: 1, duration: 1, ease: 'power3.out' }, '<');
           break;
         }
       }
@@ -250,18 +332,42 @@ function Layers({ kind }: { kind: RevealKind }) {
       );
     case 'threads':
       return (
-        <div className="fx-layer fx-layer--lanes" aria-hidden="true">
-          {Array.from({ length: 8 }, (_, i) => (
-            <span key={i} className="fx-lane" />
+        <div className="fx-layer fx-layer--warehouse" aria-hidden="true">
+          <span className="fx-scanbeam" />
+          {ORDERS.map((row, r) => (
+            <div key={r} className="fx-belt">
+              <span className="fx-rollers" />
+              {row.map((o) => (
+                <span key={o} className="fx-box">
+                  <span className="fx-box__tape" />
+                  <span className="fx-box__label">
+                    <b>{o}</b>
+                    <span className="fx-barcode" />
+                  </span>
+                  <span className="fx-tick">✓</span>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       );
     case 'mood':
       return (
         <div className="fx-layer" aria-hidden="true">
-          {['tl', 'tr', 'bl', 'br'].map((c) => (
-            <span key={c} className={`fx-quad fx-quad--${c}`} />
-          ))}
+          <span className="fx-moodground" />
+          <div className="fx-tiles" style={{ ['--n' as string]: MOOD.n }}>
+            {Array.from({ length: MOOD.n * MOOD.n }, (_, i) => {
+              const u = (i % MOOD.n) / (MOOD.n - 1);
+              const v = Math.floor(i / MOOD.n) / (MOOD.n - 1);
+              return <span key={i} className="fx-tile" style={{ background: moodColour(u, v) }} />;
+            })}
+          </div>
+          <span className="fx-playhead" />
+          <div className="fx-eq">
+            {Array.from({ length: 24 }, (_, i) => (
+              <i key={i} style={{ background: moodColour(i / 23, 0.5) }} />
+            ))}
+          </div>
         </div>
       );
     case 'curtain':
@@ -270,14 +376,45 @@ function Layers({ kind }: { kind: RevealKind }) {
           <span className="fx-curtain fx-curtain--l" />
           <span className="fx-curtain fx-curtain--r" />
           <span className="fx-valance" />
+          {FIREWORKS.map((f, k) => (
+            <span key={k} className="fx-firework" style={{ left: `${f.x}%`, top: `${f.y}%`, color: f.c }}>
+              {Array.from({ length: SPARKS }, (_, i) => (
+                <i key={i} className="fx-spark" />
+              ))}
+            </span>
+          ))}
+          {BULBS.map((b, i) => (
+            <span key={i} className="fx-bulb" style={{ left: `${b.x}%`, top: `${b.y}%` }} />
+          ))}
         </div>
       );
     case 'shader':
       return (
-        <div className="fx-layer fx-layer--ground" aria-hidden="true">
-          <span className="fx-blob fx-blob--a" />
-          <span className="fx-blob fx-blob--b" />
-          <span className="fx-blob fx-blob--c" />
+        <div className="fx-layer" aria-hidden="true">
+          {(['top', 'bottom'] as const).map((half) => (
+            <div key={half} className={`fx-editor fx-editor__${half}`}>
+              <div className="fx-editor__in">
+                <div className="fx-editor__bar">
+                  <i /><i /><i />
+                  <span>app/page.tsx</span>
+                </div>
+                <ol className="fx-code">
+                  {CODE.map((line, n) => (
+                    <li key={n}>
+                      {line.map(([c, t], j) => (
+                        <span key={j} className={`c-${c}`}>{t}</span>
+                      ))}
+                    </li>
+                  ))}
+                </ol>
+                <div className="fx-build">
+                  <span>$ next build</span>
+                  <span className="fx-bar"><i /></span>
+                  <span className="fx-done">✓ Compiled 15 pages</span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       );
   }
